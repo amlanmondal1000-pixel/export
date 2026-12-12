@@ -10,8 +10,8 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: "4.7.2-stable" # Change to "4.7.1-stable" or "4.7.2-stable" if using a patch release
-  PROJECT_NAME: "exporrt" # Replace with your exact Godot project name (matching your iOS preset output)
+  GODOT_VERSION: "4.7.2-stable"
+  PROJECT_NAME: "exporrt"
 
 jobs:
   build:
@@ -23,16 +23,18 @@ jobs:
 
     - name: Download Godot
       run: |
-        curl -fLO "https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip"
+        BASE_URL="https://github.com{GODOT_VERSION}"
+        curl -fLO "${BASE_URL}/Godot_v${GODOT_VERSION}_macos.universal.zip"
         unzip -q "Godot_v${GODOT_VERSION}_macos.universal.zip" -d godot
         sudo mv godot/Godot.app /Applications/Godot.app
         sudo ln -sf /Applications/Godot.app/Contents/MacOS/Godot /usr/local/bin/godot
 
     - name: Download Godot Export Templates
       run: |
-        TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION//-/.}"
+        BASE_URL="https://github.com{GODOT_VERSION}"
+        TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/4.7.2.stable"
         mkdir -p "$TEMPLATE_DIR"
-        curl -fLO "https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+        curl -fLO "${BASE_URL}/Godot_v${GODOT_VERSION}_export_templates.tpz"
         unzip -q "Godot_v${GODOT_VERSION}_export_templates.tpz" -d temp_templates
         mv temp_templates/templates/* "$TEMPLATE_DIR/"
         rm -rf temp_templates "Godot_v${GODOT_VERSION}_export_templates.tpz"
