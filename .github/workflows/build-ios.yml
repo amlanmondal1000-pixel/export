@@ -51,5 +51,5 @@ jobs:
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: YourGameName-dev-ipa
+          name: Mine-clone-ipa
           path: YourGameName-dev.ipa
