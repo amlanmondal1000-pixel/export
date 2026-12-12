@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 env:
-  GODOT_VERSION: "4.7-stable" # Change to "4.7.1-stable" or "4.7.2-stable" if using a patch release
+  GODOT_VERSION: "4.7.2-stable" # Change to "4.7.1-stable" or "4.7.2-stable" if using a patch release
   PROJECT_NAME: "exporrt" # Replace with your exact Godot project name (matching your iOS preset output)
 
 jobs:
