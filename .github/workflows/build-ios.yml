@@ -23,8 +23,8 @@ jobs:
 
     - name: Download Godot
       run: |
-        curl -fLO https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip
-        unzip -q Godot_v${GODOT_VERSION}_macos.universal.zip -d godot
+        curl -fLO "https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip"
+        unzip -q "Godot_v${GODOT_VERSION}_macos.universal.zip" -d godot
         sudo mv godot/Godot.app /Applications/Godot.app
         sudo ln -sf /Applications/Godot.app/Contents/MacOS/Godot /usr/local/bin/godot
 
@@ -32,26 +32,26 @@ jobs:
       run: |
         TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION//-/.}"
         mkdir -p "$TEMPLATE_DIR"
-        curl -fLO https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz
-        unzip -q Godot_v${GODOT_VERSION}_export_templates.tpz -d temp_templates
+        curl -fLO "https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+        unzip -q "Godot_v${GODOT_VERSION}_export_templates.tpz" -d temp_templates
         mv temp_templates/templates/* "$TEMPLATE_DIR/"
-        rm -rf temp_templates Godot_v${GODOT_VERSION}_export_templates.tpz
+        rm -rf temp_templates "Godot_v${GODOT_VERSION}_export_templates.tpz"
 
     - name: Create build directory
       run: mkdir -p build
 
     - name: Export iOS project
-      run: godot --headless --export-release "iOS" build/${PROJECT_NAME}.xcodeproj
+      run: godot --headless --export-release "iOS" "build/${PROJECT_NAME}.xcodeproj"
 
     - name: Build iOS project
       run: |
         xcodebuild \
-          -project build/${PROJECT_NAME}.xcodeproj \
-          -scheme ${PROJECT_NAME} \
+          -project "build/${PROJECT_NAME}.xcodeproj" \
+          -scheme "${PROJECT_NAME}" \
           -configuration Release \
           -sdk iphoneos \
           -destination 'generic/platform=iOS' \
-          -archivePath build/${PROJECT_NAME}.xcarchive \
+          -archivePath "build/${PROJECT_NAME}.xcarchive" \
           archive \
           CODE_SIGN_IDENTITY="" \
           CODE_SIGNING_REQUIRED=NO \
@@ -60,7 +60,7 @@ jobs:
     - name: Export IPA
       run: |
         mkdir -p build/Payload
-        cp -r build/${PROJECT_NAME}.xcarchive/Products/Applications/${PROJECT_NAME}.app build/Payload/
+        cp -r "build/${PROJECT_NAME}.xcarchive/Products/Applications/${PROJECT_NAME}.app" build/Payload/
         cd build && zip -r App.ipa Payload/
 
     - name: Upload IPA to GitHub Artifacts
