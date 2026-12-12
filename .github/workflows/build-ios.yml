@@ -12,17 +12,18 @@ jobs:
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
-
+        
       - name: Download Godot 4.7 & Export Templates
         run: |
-          curl -LO https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip
+          curl -fLO https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip
           unzip -q Godot_v${GODOT_VERSION}_macos.universal.zip
 
           TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION//-/.}"
           mkdir -p "$TEMPLATE_DIR"
-          curl -LO https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz
+          curl -fLO https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz
           unzip -q Godot_v${GODOT_VERSION}_export_templates.tpz
           mv templates/* "$TEMPLATE_DIR/"
+
 
       - name: Export Xcode Project
         run: |
