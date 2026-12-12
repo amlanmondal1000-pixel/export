@@ -1,0 +1,55 @@
+name: Build Godot 4.7 iOS Dev IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      # Use "4.7-stable" or "4.7.2-stable" to match your exact editor version
+      GODOT_VERSION: "4.7.2-stable"
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Download Godot 4.7 & Export Templates
+        run: |
+          curl -LO https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip
+          unzip -q Godot_v${GODOT_VERSION}_macos.universal.zip
+
+          TEMPLATE_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION//-/.}"
+          mkdir -p "$TEMPLATE_DIR"
+          curl -LO https://github.com{GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz
+          unzip -q Godot_v${GODOT_VERSION}_export_templates.tpz
+          mv templates/* "$TEMPLATE_DIR/"
+
+      - name: Export Xcode Project
+        run: |
+          mkdir -p build/ios
+          ./Godot.app/Contents/MacOS/Godot --headless --export-release "iOS" build/ios/YourGameName.xcodeproj
+
+      - name: Build Unsigned IPA
+        run: |
+          xcodebuild \
+            -project build/ios/YourGameName.xcodeproj \
+            -scheme YourGameName \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/derived \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -r build/derived/Build/Products/Release-iphoneos/YourGameName.app Payload/
+          zip -r YourGameName-dev.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: YourGameName-dev-ipa
+          path: YourGameName-dev.ipa
